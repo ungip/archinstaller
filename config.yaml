@@ -1,6 +1,6 @@
 # archinstaller Konfigurationsänderungen (beliebig erweiterbar)
 configs:
-  - name: Pacman Optionen
+  - name: Pacman config
     file: /etc/pacman.conf
     section: options
     sudo: true
@@ -11,10 +11,35 @@ configs:
       - VerbosePkgLists
       - ParallelDownloads = 10
       - ILoveCandy
-  - name: Fish Greeting
+  - name: Fish config
     file: .config/fish/config.fish
     sudo: false
     create_if_missing: true
     enabled: true
     lines:
       - set -U fish_greeting
+      - #
+      - function y
+	    -  set tmp (mktemp -t "yazi-cwd.XXXXXX")
+	    -  command yazi $argv --cwd-file="$tmp"
+	    -  if read -z cwd < "$tmp"; and [ "$cwd" != "$PWD" ]; and test -d "$cwd"
+		  -  builtin cd -- "$cwd"
+	    -  end
+	    -  command rm -f -- "$tmp"
+      - end
+      - #
+      - alias cd..="cd .."
+      - alias la="lsd -la"
+  - name: yazi config
+    file: .config/yazi/yazi.toml
+    sudo: false
+    create_if_missing: true
+    enabled: true
+    lines:
+      - [mgr]
+      - show_hidden = true
+      - #
+      - [opener]
+      - edit = [
+  	  -  { run = 'micro "$@"', block = true, desc = "micro", for = "unix" },
+      - ]

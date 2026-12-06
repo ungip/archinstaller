@@ -6,16 +6,42 @@ categories:
     - fish
     - lsd
     - micro
+    - yazi
+    File Sharing:
+      - nfs-utils
+      - cifs-utils
   KDE:
-    KDE Tools: # Nur als Gruppe auswählbar
+    - okular
+    - dolphin
+    - ark
+    - kate
+    - kcalc
+    - gwenview
+    - spectacle
+    - discover
+    - filelight
+    - krusader
+    - skanpage
+    KDE Tools: 
       - plasma-pa
       - kio-admin
       - kwalletmanager
+      - kscreen 
+      - bluedevil
+      - print-manager
+      - system-config-printer
+      - kinfocenter
+      - breeze-gtk
+      - kde-gtk-config
+      - kdeplasma-addons
+      - kio-extras
+      - smbclient
+      - kio-fuse
   Internet:
     - google-chrome # Webbrowser
   Media:
     - plezy 
-    VLC Player:
+    VLC Player: 
       - vlc
       - vlc-plugins-all
     - mpv
