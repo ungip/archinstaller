@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -u
 
-LIST_URL="${LIST_URL:-https://ais-dev-bgcz2ekjocmlyinncq5ydz-1020343360825.europe-west2.run.app/packages.yaml}"
-CONFIG_URL="${CONFIG_URL:-https://ais-dev-bgcz2ekjocmlyinncq5ydz-1020343360825.europe-west2.run.app/config.yaml}"
+LIST_URL="${LIST_URL:-https://ungip.github.io/archinstaller/packages.yaml}"
+CONFIG_URL="${CONFIG_URL:-https://ungip.github.io/archinstaller/config.yaml}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd || pwd)"
 
 LOCAL_YAML="${1:-./packages.yaml}"
@@ -20,21 +20,53 @@ if [ "$(id -u)" -eq 0 ]; then
   exit 1
 fi
 
-# YAML-Datei lokal oder via curl laden
+# YAML-Datei lokal oder via curl laden (setzt _LOADED_YAML, damit URL-Korrekturen erhalten bleiben)
+_LOADED_YAML=""
 load_yaml_source() {
   local local_path="$1" url="$2" required="$3" data=""
+  _LOADED_YAML=""
   if [ -f "$local_path" ]; then
-    cat "$local_path"
+    _LOADED_YAML="$(cat "$local_path")"
     return 0
   fi
   if data="$(curl -fsSL "$url" 2>/dev/null)" && ! printf '%s' "$data" | grep -qiE '<!doctype html>|<html'; then
-    printf '%s' "$data"
+    _LOADED_YAML="$data"
     return 0
   fi
   if [ "$required" -eq 1 ]; then
     if printf '%s' "$data" | grep -qiE '<!doctype html>|<html'; then
-      echo "Fehler: Statt packages.yaml wurde von $url eine HTML-/Login-Seite geladen (URL geschützt?)." >&2
-      echo "Tipp: Vor dem Download oben die eigene Hosting-/GitHub-URL eintragen oder LIST_URL=... übergeben." >&2
+      if [ -e /dev/tty ]; then
+        echo "[Hinweis] $url lieferte eine HTML-/Login-Seite statt packages.yaml (geschützte URL?)." >/dev/tty
+        local custom_base=""
+        IFS= read -r -p "Hosting-/GitHub-Basis-URL eingeben (z. B. https://ungip.github.io/archinstaller) oder [Enter] Abbruch: " custom_base </dev/tty
+        custom_base="$(printf '%s' "$custom_base" | sed -e 's/\r//g' -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
+        custom_base="${custom_base%/}"
+        custom_base="${custom_base%/install.sh}"
+        custom_base="${custom_base%/packages.yaml}"
+        custom_base="${custom_base%/config.yaml}"
+        custom_base="${custom_base%/}"
+        if [ -n "$custom_base" ]; then
+          if [[ "$custom_base" =~ ^https?://github\.com/([^/]+)/([^/]+)/(blob|tree|raw)/([^/]+)(/(.*))?$ ]]; then
+            local gh_sub="${BASH_REMATCH[6]%/}"
+            custom_base="https://raw.githubusercontent.com/${BASH_REMATCH[1]}/${BASH_REMATCH[2]}/${BASH_REMATCH[4]}${gh_sub:+/$gh_sub}"
+          elif [[ "$custom_base" =~ ^https?://github\.com/([^/]+)/([^/]+)$ ]]; then
+            custom_base="https://raw.githubusercontent.com/${BASH_REMATCH[1]}/${BASH_REMATCH[2]}/main"
+          fi
+          LIST_URL="${custom_base}/packages.yaml"
+          CONFIG_URL="${custom_base}/config.yaml"
+          if data="$(curl -fsSL "$LIST_URL" 2>/dev/null)" && ! printf '%s' "$data" | grep -qiE '<!doctype html>|<html'; then
+            _LOADED_YAML="$data"
+            return 0
+          fi
+          url="$LIST_URL"
+        fi
+      fi
+      if printf '%s' "$data" | grep -qiE '<!doctype html>|<html'; then
+        echo "Fehler: Statt packages.yaml wurde von $url eine HTML-/Login-Seite geladen (URL geschützt?)." >&2
+      else
+        echo "Fehler: Paketliste konnte nicht von $url geladen werden." >&2
+      fi
+      echo "Tipp: In der App die Hosting-/GitHub-URL speichern oder LIST_URL=... übergeben." >&2
     else
       echo "Fehler: Paketliste konnte nicht von $url geladen werden." >&2
     fi
@@ -43,8 +75,10 @@ load_yaml_source() {
   return 0
 }
 
-YAML_DATA="$(load_yaml_source "$LOCAL_YAML" "$LIST_URL" 1)" || exit 1
-CONFIG_YAML_DATA="$(load_yaml_source "$LOCAL_CONFIG_YAML" "$CONFIG_URL" 0)"
+load_yaml_source "$LOCAL_YAML" "$LIST_URL" 1 || exit 1
+YAML_DATA="$_LOADED_YAML"
+load_yaml_source "$LOCAL_CONFIG_YAML" "$CONFIG_URL" 0
+CONFIG_YAML_DATA="$_LOADED_YAML"
 
 # Kategorien, Subkategorien und Pakete einlesen (P|state|kategorie|paket bzw. G|state|kategorie|sub|pkgs)
 PARSED_ITEMS=()
