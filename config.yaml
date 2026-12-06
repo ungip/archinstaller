@@ -1,0 +1,20 @@
+# archinstaller Konfigurationsänderungen (beliebig erweiterbar)
+configs:
+  - name: Pacman Optionen
+    file: /etc/pacman.conf
+    section: options
+    sudo: true
+    create_if_missing: true
+    enabled: true
+    lines:
+      - Color
+      - VerbosePkgLists
+      - ParallelDownloads = 10
+      - ILoveCandy
+  - name: Fish Greeting
+    file: .config/fish/config.fish
+    sudo: false
+    create_if_missing: true
+    enabled: true
+    lines:
+      - set -U fish_greeting

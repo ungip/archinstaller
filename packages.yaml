@@ -1,0 +1,22 @@
+# archinstaller Paketliste (Kategorien, Subkategorien und Pakete direkt editierbar)
+categories:
+  Basis:
+    - git # Versionsverwaltung
+    - base-devel # Build-Werkzeuge für makepkg
+    - curl # HTTP-Client für Terminal
+  Entwicklung:
+    - neovim # Terminal-Editor
+    - ripgrep # Schnelle Textsuche
+    - fd # Moderne find-Alternative
+    - tmux # Terminal-Multiplexer
+    # - visual-studio-code-bin # AUR-Paket für VS Code
+  KDE:
+    KDE Tools: # Nur als Gruppe auswählbar
+      - plasma-pa
+      - kio-admin
+      - kwalletmanager
+  Desktop:
+    - firefox # Webbrowser
+  System:
+    - btop # Ressourcen-Monitor
+    - fastfetch # Systeminfo im Terminal
