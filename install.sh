@@ -33,8 +33,8 @@ load_yaml_source() {
   fi
   if [ "$required" -eq 1 ]; then
     if printf '%s' "$data" | grep -qiE '<!doctype html>|<html'; then
-      echo "Fehler: Statt packages.yaml wurde eine HTML-/Login-Seite geladen (URL geschützt?)." >&2
-      echo "Tipp: App öffentlich bereitstellen oder Dateien lokal im selben Ordner speichern." >&2
+      echo "Fehler: Statt packages.yaml wurde von $url eine HTML-/Login-Seite geladen (URL geschützt?)." >&2
+      echo "Tipp: Vor dem Download oben die eigene Hosting-/GitHub-URL eintragen oder LIST_URL=... übergeben." >&2
     else
       echo "Fehler: Paketliste konnte nicht von $url geladen werden." >&2
     fi
