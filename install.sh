@@ -291,6 +291,7 @@ run_tui() {
     local cols_per_row=$num_cats
     local max_cols=$(( (term_cols - 2) / min_col_w ))
     [ "$max_cols" -lt 1 ] && max_cols=1
+    [ "$max_cols" -gt 3 ] && max_cols=3
     [ "$cols_per_row" -gt "$max_cols" ] && cols_per_row="$max_cols"
     local col_w=$(( (term_cols - 2) / cols_per_row ))
     local name_max=$(( col_w - 6 ))
@@ -298,7 +299,7 @@ run_tui() {
 
     local row_offset=4
     local ci=0
-    while [ "$ci" -lt "$num_cats" ]; do
+    while [ "$ci" -lt "$num_cats" ] && [ "$row_offset" -lt "$(( term_rows - 1 ))" ]; do
       local batch_end=$(( ci + cols_per_row ))
       [ "$batch_end" -gt "$num_cats" ] && batch_end="$num_cats"
       local max_lines=0
@@ -324,10 +325,12 @@ run_tui() {
         fi
 
         local sep_row=$(( row_offset + 1 ))
-        local sep_line
-        printf -v sep_line '%*s' "$(( col_w - 2 ))" ''
-        sep_line="${sep_line// /-}"
-        out+="\e[${sep_row};${x_pos}H\e[2m${sep_line}\e[0m"
+        if [ "$sep_row" -lt "$term_rows" ]; then
+          local sep_line
+          printf -v sep_line '%*s' "$(( col_w - 2 ))" ''
+          sep_line="${sep_line// /-}"
+          out+="\e[${sep_row};${x_pos}H\e[2m${sep_line}\e[0m"
+        fi
 
         local draw_row=$(( row_offset + 2 ))
         local r=0
